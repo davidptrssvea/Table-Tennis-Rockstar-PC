@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
@@ -418,6 +418,22 @@ namespace TableTennisLauncher
             };
             btnLaunch.Click += (s, e) => LaunchGame();
 
+            var coffee = new Button
+            {
+                Content = "\u2615  Buy me a coffee", FontSize = 13, Height = 32, Width = 136,
+                Margin = new Thickness(0, 0, 10, 0), Cursor = System.Windows.Input.Cursors.Hand,
+                ToolTip = "Support this project on Ko-fi",
+                Background = new SolidColorBrush(Color.FromRgb(32, 43, 61)),
+                Foreground = Brushes.AliceBlue, BorderBrush = Brushes.SlateGray
+            };
+            coffee.Click += (sender, args) =>
+            {
+                try { Process.Start(new ProcessStartInfo("https://ko-fi.com/sveakungen") { UseShellExecute = true }); }
+                catch (System.ComponentModel.Win32Exception) { MessageBox.Show("Could not open Ko-fi in your browser.", "Ko-fi"); }
+            };
+            coffee.MouseEnter += (s, e) => coffee.Foreground = Brushes.Black;
+            coffee.MouseLeave += (s, e) => coffee.Foreground = Brushes.AliceBlue;
+            btnPanel.Children.Add(coffee);
             btnPanel.Children.Add(btnSave);
             btnPanel.Children.Add(btnCancel);
             btnPanel.Children.Add(btnLaunch);
