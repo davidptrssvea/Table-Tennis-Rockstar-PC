@@ -27,6 +27,10 @@ Build and play from **your own Xbox 360 disc image**. A graphical installer prep
 Xbox/PlayStation prompts, in-game PC settings, friend invitations and approved
 release updates. Online play and optional UPnP remain experimental.
 
+## Support the project
+
+Enjoying Table Tennis? If you'd like to help me keep testing graphics settings and improving controller support, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sveakungen). Contributions are optional. Thanks for playing and sharing your feedback!
+
 ## Get started
 
 1. Download **[Install-Table-Tennis.exe — installer](https://github.com/davidptrssvea/Table-Tennis-Rockstar-PC/releases/download/v1.6.0/Install-Table-Tennis.exe)**.
