@@ -32,8 +32,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           New-Item -ItemType Directory -Path verified | Out-Null
           python -B project/tools/package_source.py --audit-index
-          python -B project/tools/package_source.py --output verified/Table-Tennis-Source.zip
-          & ./project/tools/build_installer.ps1 -SourceZip verified/Table-Tennis-Source.zip -OutputPath verified/Table-Tennis-Setup.exe
+          python -B project/tools/package_source.py --output verified
+          & ./project/tools/build_installer.ps1 -SourceZip (Get-Item verified/Table-Tennis-Local-Build-v*.zip).FullName -OutputPath verified/Table-Tennis-Setup.exe
       - name: Calculate SHA-256 for each output
         shell: pwsh
         run: |
