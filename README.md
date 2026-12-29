@@ -27,6 +27,12 @@ Build and play from **your own Xbox 360 disc image**. A graphical installer prep
 Xbox/PlayStation prompts, in-game PC settings, friend invitations and approved
 release updates. Online play and optional UPnP remain experimental.
 
+## Verifying Windows downloads
+
+Microsoft Defender SmartScreen may warn about a new or unsigned build. Download from [this project's Releases](https://github.com/davidptrssvea/Table-Tennis-Rockstar-PC/releases). In PowerShell, run `Get-FileHash .\YOUR-FILE -Algorithm SHA256` with the actual filename and compare it with the matching SHA-256 entry. If it differs, do not run the file.
+
+For files with a GitHub build attestation, use `gh attestation verify .\YOUR-FILE -R davidptrssvea/Table-Tennis-Rockstar-PC` and check the reported workflow and revision. Older releases may have checksums only. Neither check is a Windows publisher signature or a guarantee of safety.
+
 ## Support the project
 
 Enjoying Table Tennis? If you'd like to help me keep testing graphics settings and improving controller support, you can [buy me a coffee on Ko-fi](https://ko-fi.com/sveakungen). Contributions are optional. Thanks for playing and sharing your feedback!
