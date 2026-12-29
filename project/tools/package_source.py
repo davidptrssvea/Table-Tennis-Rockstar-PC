@@ -60,6 +60,7 @@ def audit(root=ROOT, tracked=False):
         raise ValueError(f'Missing public source files: {missing}')
     if tracked:
         names = set(filter(None, subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')))
+        names.discard('.github/workflows/verified-build.yml')  # CI only, never in the payload
         if names != allowed:
             raise ValueError(f'Git index differs from source allowlist: extra={names - allowed}, missing={allowed - names}')
     for name in allowed:

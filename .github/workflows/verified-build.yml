@@ -1,0 +1,58 @@
+name: Verified build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Preserve repository bytes for checksum verification
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build distributable files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Path verified | Out-Null
+          python -B project/tools/package_source.py --audit-index
+          python -B project/tools/package_source.py --output verified/Table-Tennis-Source.zip
+          & ./project/tools/build_installer.ps1 -SourceZip verified/Table-Tennis-Source.zip -OutputPath verified/Table-Tennis-Setup.exe
+      - name: Calculate SHA-256 for each output
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem verified -File | Where-Object Name -ne 'SHA256SUMS.txt' | Sort-Object Name)
+          if (!$files.Count) { throw 'No build outputs' }
+          $lines = foreach ($file in $files) {
+            if (!$file.Length -or $file.Extension -notin '.zip','.exe') { throw "Unexpected output $file" }
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          $lines | Set-Content verified/SHA256SUMS.txt -Encoding ascii
+      - name: Attest the files built in this job
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: 'verified/*'
+          create-storage-record: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-build
+          path: verified/*
+          if-no-files-found: error
+          compression-level: 0
