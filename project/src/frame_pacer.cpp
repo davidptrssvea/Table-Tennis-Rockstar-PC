@@ -1,3 +1,4 @@
+#include "timing_lab.h"
 // frame_pacer.cpp - Host frame pacing and frame-time measurement
 //
 // With guest vsync off the guest vblank interrupt runs at 1 kHz, so the game
@@ -29,6 +30,7 @@
 #include <cstdio>
 #include <mutex>
 #include <vector>
+#include <thread>
 #if defined(_M_X64) || defined(__x86_64__)
 #include <immintrin.h>
 #endif
@@ -50,7 +52,7 @@ int64_t NowNs() {
       .count();
 }
 
-int32_t g_target_fps = 60;
+
 std::atomic<int> g_ui_active{0};
 
 // ---- Measurement ----------------------------------------------------------
@@ -238,16 +240,20 @@ void PatchSlot(void** slot, void* hook, void** original) {
 }  // namespace
 
 void Initialize(int32_t target_fps, const std::filesystem::path& frame_log) {
-  // The game advances its simulation a fixed 1/60 s per frame, so it is paced
-  // at 60 whatever the setting; higher rates need the timer handled as well.
-  g_target_fps = 60;
-  if (target_fps != 60) {
-    REXLOG_INFO("FramePacer: framerate {} requested; pacing at 60 (the game runs too fast above 60)",
-                target_fps);
-  }
+  (void)target_fps;
+  REXLOG_INFO("Timing lab: offline match speed controlled by timing.txt, default 60 FPS");
   // The SDK's vblank and wait loops use ::Sleep(1); without this they run on
   // the default ~15.6 ms scheduler tick and deliver vblanks in bursts.
   timeBeginPeriod(1);
+  // Opening the launcher's control file can block for several frame budgets.
+  // Read once before startup, then publish changes through the existing atomics.
+  ttl::poll(NowNs());
+  static std::jthread controls([](std::stop_token stop) {
+    while (!stop.stop_requested()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(41));
+      if (!stop.stop_requested()) ttl::poll(NowNs());
+    }
+  });
   auto& s = State();
   if (!s.timer.handle) {
     s.timer = CreateTimer();
@@ -319,7 +325,9 @@ void SetUiActive(bool active) {
 
 void BeforeSwap() {
   auto& s = State();
-  const int32_t target_fps = g_target_fps;
+  const auto tick = NowNs();
+  const int32_t target_fps = tick-ttl::updated.load()>150000000 ? 60 : ttl::cap.load();
+  ++ttl::swaps;
   if (target_fps > 0) {
     SleepUntil(s.timer, s.schedule.Next(NowNs(), target_fps));
   }

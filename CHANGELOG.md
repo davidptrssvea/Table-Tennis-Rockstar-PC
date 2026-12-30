@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 · Windows offline edition
+
+- Add dynamic match timing with selectable 30, 45, 50, 60, 90 and 120 FPS targets. Adjust shot power, spin and serve timing, and shorten pause and resume transitions.
+- Reduce graphics overhead and correct display sizing under Windows scaling. Improve controller selection in Photo Mode.
+- Build from a supported disc in a fresh folder. Offer portable mode and optional desktop and Start menu shortcuts. Download verified Microsoft inputs on first build.
+- Add a standalone launcher with custom artwork and Direct Start from Sveakungen Arcade 0.2.4.
+- Keep the 1.6.0 experimental network build available separately. The 2.0 launcher and installer are in English, with five in-game languages.
+
 ## v1.6.0 - 2026-11-16 - Five-language Windows experience
 
 - Add English, French, German, Spanish and Italian language selection in the

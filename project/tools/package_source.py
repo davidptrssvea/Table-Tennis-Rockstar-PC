@@ -9,6 +9,13 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 ROOT_FILES = {'README.md', 'LICENSE', 'CHANGELOG.md', '.gitignore', 'setup.cmd', 'setup.ps1'}
 FIXED_FILES = {
+    'project/src/timing_lab.h','project/sdk-patches/0002-match-rendering.patch',
+    'project/offline/ArtworkPosition.cs','project/offline/Display.cs','project/offline/Display.xaml',
+    'project/offline/Engine.cs','project/offline/Home.cs','project/offline/Home.xaml',
+    'project/offline/Main.cs','project/offline/Shortcuts.cs','project/offline/TimingWindow.cs',
+    'project/offline/Window.cs','project/offline/Window.xaml','project/offline/WindowsComponents.cs',
+    'project/offline/build.py','project/offline/install.py','project/offline/kit.sha256',
+    'project/offline/microsoft.json','project/offline/windows_sdk.py',
     'project/assets/tabletennis.ico', 'licenses/Icon/CREDITS.txt',
     'project/CMakeLists.txt', 'project/tabletennis_manifest.toml', 'project/overrides.toml',
     'project/release.json', 'project/engine.json', 'project/updater/Updater.cs', 'project/updater/UpdateCore.cs',

@@ -1,3 +1,4 @@
+#include "timing_lab.h"
 #include "localization.h"
 // Adapted from ThisIsAkill/Table-Tennis-Linux, ded80880299e26db86289326d31f1a8a2479fc82 (MIT).
 #include "generated/default/tabletennis_init.h"
@@ -76,7 +77,12 @@ std::recursive_mutex g_camera_mutex;
 uint8_t* g_guest_base=nullptr;
 std::mutex g_input_mutex;
 std::array<uint16_t,4> g_last_buttons{};
+// The guest polls each slot in sequence. Only the pad driving the camera
+// may send a neutral sample to stop motion, otherwise the next slot cancels it.
+std::optional<uint32_t> g_camera_pad;
+std::array<bool,4> g_pad_motion{};
 std::array<bool,4> g_drain{};
+std::array<uint16_t,4> g_resume_mask{};
 std::atomic<uint32_t> g_keys{0};
 std::atomic<bool> g_escape_drain{false};
 std::atomic<int64_t> g_last_pad{0};
@@ -277,19 +283,32 @@ bool Active() { return g_active.load(); }
 bool FilterInput(uint32_t user, achievement_ui::PadSample& pad) {
   if(user>=4) return false;
   std::lock_guard lock(g_input_mutex);
+  // Consume the resume press until release, leaving the other controls live.
+  g_resume_mask[user] &= pad.buttons;
+  pad.buttons &= ~g_resume_mask[user];
   const uint16_t pressed=pad.buttons&~g_last_buttons[user];g_last_buttons[user]=pad.buttons;
   const bool sticks_clicked =
       (pad.buttons & (kL3 | kR3)) == (kL3 | kR3) && (pressed & (kL3 | kR3));
-  if (user==0 && sticks_clicked) RequestToggle();
+  if (sticks_clicked) RequestToggle();
   if (!g_active.load() && !g_toggle_requested.load()) {
+    g_camera_pad.reset();
+    g_pad_motion[user]=false;
     if(g_drain[user]) {
       if(!pad.buttons && pad.left_trigger<30 && pad.right_trigger<30 && std::abs(int(pad.thumb_lx))<7000 && std::abs(int(pad.thumb_ly))<7000 && std::abs(int(pad.thumb_rx))<7000 && std::abs(int(pad.thumb_ry))<7000) g_drain[user]=false;
       pad={};return true;
     }
-    return false;
+    return g_resume_mask[user] != 0;
   }
   g_drain[user]=true;
-  if(user!=0) {pad={};return true;}
+  // A new button press or deliberate analogue movement transfers control.
+  // Ignore idle sticks and held inputs on the other pads, including after F9.
+  const bool motion=pad.left_trigger>=30 || pad.right_trigger>=30 ||
+      std::abs(int(pad.thumb_lx))>=7000 || std::abs(int(pad.thumb_ly))>=7000 ||
+      std::abs(int(pad.thumb_rx))>=7000 || std::abs(int(pad.thumb_ry))>=7000;
+  const bool started=motion && !g_pad_motion[user];
+  g_pad_motion[user]=motion;
+  if (pressed || started) g_camera_pad=user;
+  if(g_camera_pad!=user) {pad={};return true;}
   g_last_pad.store(NowNs());
   if (pressed & kB) RequestToggle();
   if (pressed & kA) g_help.store(!g_help.load());
@@ -397,6 +416,7 @@ using namespace tabletennis::photo;
 extern "C" void sub_821B5A68(PPCContext& ctx, uint8_t* base) {
   std::lock_guard lock(g_camera_mutex);
   if(!g_running.load()) {__imp__sub_821B5A68(ctx,base);return;}
+  if(ttl::snap.exchange(false)) SavePicture();
   g_guest_base=base;
   const uint32_t matrix = ctx.r4.u32;
   if(g_active.load() && InNetworkSession()) {g_active.store(false);Notice(tabletennis::l10n::T("PHOTO MODE CLOSED FOR NETWORK PLAY"));}
@@ -509,6 +529,67 @@ extern "C" void sub_823F9318(PPCContext& ctx,uint8_t* base) {
 extern "C" void __imp__sub_82187BE8(PPCContext& ctx,uint8_t* base);
 extern "C" void sub_82187BE8(PPCContext& ctx,uint8_t* base) {
   std::lock_guard lock(g_camera_mutex);
+  if (ctx.r3.u32==kMatchTimer && g_running.load() && !g_active.load()) {
+    const auto now=NowNs();
+    ttl::updated.store(now);
+    const auto shell=REX_LOAD_U32(0x825EAB30u);
+    const auto match=REX_LOAD_U32(0x8271A2E8u);
+    const int logic=int(REX_LOAD_U32(0x825C9A2Cu));
+    const bool playing=shell && REX_LOAD_U8(shell+0x242) && !REX_LOAD_U8(shell+0x243);
+    const bool offline=playing && match && logic==0 && !InNetworkSession();
+    const int selection=offline?ttl::selection.load():60;
+    const int fps=selection & 255;
+    const int mode=selection >> 8; // 0 retail, 1 elapsed time, 2 fixed step per target FPS
+    const bool dyn=mode==1;
+    ttl::cap.store(fps);
+    static ttl::StepClock step;
+    static int prev=0;
+    const int id=dyn?fps:0;
+    if(id!=prev || !dyn || REX_LOAD_U8(kMatchTimer+0x30))step={};
+    prev=id;
+    const uint32_t rate=REX_LOAD_U32(kMatchTimer+0x18);
+    const uint32_t fixed=REX_LOAD_U32(kMatchTimer+0x1C);
+    const uint32_t count=REX_LOAD_U32(kMatchTimer+0x34);
+    const float warped=LoadF(base,kTimeWarp);
+    const float mt=match?LoadF(base,match+0x30):0;
+    if(mode!=0){
+      const float dt=dyn?step.next(now,fps):1.f/fps;
+      StoreF(base,kMatchTimer+0x18,1.f/dt);
+      StoreF(base,kMatchTimer+0x1C,dt);
+      REX_STORE_U32(kMatchTimer+0x34,1);
+    }
+    __imp__sub_82187BE8(ctx,base);
+    const float elapsed=LoadF(base,kMatchTimer+0x54);
+    ttl::stepRatio.store(dyn && elapsed>0.f && elapsed<0.1f ? elapsed*60.f : 0.f,
+                         std::memory_order_relaxed);
+    if(mode!=0){
+      REX_STORE_U32(kMatchTimer+0x18,rate);
+      REX_STORE_U32(kMatchTimer+0x1C,fixed);
+      REX_STORE_U32(kMatchTimer+0x34,count);
+    }
+    static FILE* out=[](){
+      FILE* f=std::fopen("timing.csv","w");
+      if(f)std::fputs("ns,cap,dyn,playing,logic,hud,match,dt,real,warp,frame,swap,x,y,z,hit,pad,ball,shell\n",f);
+      return f;
+    }();
+    if(out){
+      const auto bp=playing?REX_LOAD_U32(0x8271A2F4u):0u;
+      const auto ball=bp?REX_LOAD_U32(bp):0u;
+      const auto pos=ball?ball+0x40:0u;
+      std::fprintf(out,"%lld,%d,%d,%d,%d,%d,%.8f,%.9f,%.9f,%.7f,%u,%llu,%.6f,%.6f,%.6f,%.6f,%d,%u,%u\n",
+       (long long)now,fps,mode,int(playing),logic,int(MatchInPlay()),mt,LoadF(base,kMatchTimer+8),
+       LoadF(base,kMatchTimer+0x54),warped,REX_LOAD_U32(kMatchTimer+0x28),ttl::swaps.load(),
+       pos?LoadF(base,pos):0.f,pos?LoadF(base,pos+4):0.f,pos?LoadF(base,pos+8):0.f,
+       LoadF(base,0x82606574u),int(ttl::pad.load()),ball,shell);
+      static int lines=0;
+      if(++lines%8==0)std::fflush(out);
+    }
+
+    return;
+  }
+  ttl::cap.store(60);
+  ttl::stepRatio.store(0.f,std::memory_order_relaxed);
+
   if(!g_running.load() || !g_active.load() || ctx.r3.u32!=kMatchTimer) {
     __imp__sub_82187BE8(ctx,base);
     return;
@@ -533,4 +614,117 @@ extern "C" void sub_82153598(PPCContext& ctx,uint8_t* base) {
   StoreF(base,view+824,camera::ZoomFov(LoadF(base,view+824),g_zoom.load()));
   __imp__sub_82153598(ctx,base);
   REX_STORE_U32(view+824,original);
+}
+
+static std::atomic<uint32_t> g_resuming_hud{0};
+
+// Only advance the offline pause movie. Its normal scripts initialize labels,
+// reset the menu on close, and signal the game when the selection is final.
+static void AdvancePause(const PPCContext& entry, uint8_t* base, bool closing) {
+  const uint32_t hud = entry.r3.u32;
+  if (!hud || !g_running.load() || InNetworkSession()) return;
+
+  // Mirror the conditional lock in hudFlash::Update (822EB058).
+  PPCContext call = entry;
+  sub_822EB2A8(call, base);
+  const bool locked = (call.r3.u32 & 255) != 0;
+  const uint32_t movie = REX_LOAD_U32(hud + 92);
+  const uint32_t file = movie ? REX_LOAD_U32(movie + 24) : 0;
+  if (file && REX_LOAD_U16(file + 44) == 60 * 256) {
+    auto lookup = [&](uint32_t key, const char* name = nullptr) -> uint32_t {
+      PPCContext q = entry;
+      if (name) {
+        // Private guest frame for names missing from the retail image.
+        q.r1.u32 -= 512;
+        REX_STORE_U32(q.r1.u32, entry.r1.u32);
+        key = q.r1.u32 + 128;
+        std::memcpy(REX_RAW_ADDR(key), name, std::strlen(name) + 1);
+      }
+      q.r3.u64 = movie;
+      q.r4.u64 = key;
+      sub_823F9280(q, base);
+      return q.r3.u32;
+    };
+    auto read = [&](uint32_t key, const char* name = nullptr) -> uint32_t {
+      const auto p = lookup(key, name);
+      return p ? REX_LOAD_U32(p) : ~0u;
+    };
+    constexpr uint32_t kAction = 0x8205DC90, kCurrent = 0x82060730;
+    constexpr uint32_t kSelection = 0x8205FE80; // playerSelection
+    const int limit = closing ? 80 : 144;
+    for (int i = 0; i <= limit; ++i) {
+      const auto action = read(kAction);
+      if (closing) {
+        // Only the main pause menu (60) requesting Resume Game (4).
+        if (i == 0 && (action != 3 || read(kCurrent) != 60 ||
+                       read(0, "target_STATE_NEW") != 4)) break;
+        if (read(kSelection) == 0) {
+          g_resuming_hud.store(hud);
+          const auto user = read(0, "ACTIVE_CONTROLLER");
+          std::lock_guard lock(g_input_mutex);
+          if (user < g_resume_mask.size())
+            g_resume_mask[user] = g_last_buttons[user] & (kA | kB | 0x10);
+          break;
+        }
+        if (action != 3 && action != 1 && action != 7) break;
+        // Skip the middle of the outgoing wipe and the wait that follows.
+        // Leave the final action of each phase to the movie itself.
+        if (action == 1 || action == 7) {
+          const auto p = lookup(0, action == 1 ? "transFrameCount" : "transitionDelay");
+          if (p && REX_LOAD_U32(p + 4) == 4) {
+            const float frame = LoadF(base, p);
+            const float last = action == 1 ? 34.f : 19.f;
+            if (frame >= 1 && frame < last) StoreF(base, p, last);
+          }
+        }
+      } else {
+        if (action == 4) break; // INPUT_READY_ON
+        if (action != 7 && action != 1 && action != 0) break;
+      }
+      if (i == limit) break;
+      call = entry;
+      call.r3.u64 = movie;
+      call.f1.f64 = 1.f / 60.f;
+      call.r5.u64 = 1;
+      call.r6.u64 = 0; // no additional input polling
+      sub_823F90C8(call, base);
+    }
+  }
+  if (locked) {
+    call = entry;
+    sub_822EB320(call, base);
+  }
+}
+
+extern "C" void __imp__sub_82312D28(PPCContext&, uint8_t*);
+extern "C" void sub_82312D28(PPCContext& ctx, uint8_t* base) {
+  const PPCContext entry = ctx;
+  g_resuming_hud.store(0);
+  __imp__sub_82312D28(ctx, base);
+  AdvancePause(entry, base, false);
+}
+
+// Intercept the pause update after it has consumed the user's input and
+// before hudPause checks playerSelection. Other movies run normally.
+extern "C" void __imp__sub_822EB058(PPCContext&, uint8_t*);
+extern "C" void sub_822EB058(PPCContext& ctx, uint8_t* base) {
+  if (ctx.lr != 0x8231331C) {
+    __imp__sub_822EB058(ctx, base);
+    return;
+  }
+  const PPCContext entry = ctx;
+  __imp__sub_822EB058(ctx, base);
+  AdvancePause(entry, base, true);
+}
+
+// Wait for the game to finish any outstanding save or system overlay before
+// requesting its one-shot blur cut. Never touch the second (online) capture.
+extern "C" void __imp__sub_82314038(PPCContext&, uint8_t*);
+extern "C" void sub_82314038(PPCContext& ctx, uint8_t* base) {
+  const uint32_t hud = ctx.r3.u32;
+  __imp__sub_82314038(ctx, base);
+  if (!hud || g_resuming_hud.exchange(0) != hud || InNetworkSession()) return;
+  const uint32_t mgr = REX_LOAD_U32(0x8271A344);
+  if (mgr && REX_LOAD_U8(mgr + 8 + 0x10))
+    REX_STORE_U8(mgr + 8 + 0x12, 1); // pongScreenCapture::m_bCut
 }

@@ -1,0 +1,155 @@
+<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Stretch="Uniform">
+    <Viewbox.Resources>
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Background" Value="#292743"/>
+            <Setter Property="Foreground" Value="#F6F6F8"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="#555174"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="8"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#FF9477"/>
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.84"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#FFF2E8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource Action}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#D7D8E0"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+        <Style x:Key="Key" TargetType="Border">
+            <Setter Property="Background" Value="#1E2239"/>
+            <Setter Property="BorderBrush" Value="#454865"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+        </Style>
+    </Viewbox.Resources>
+            <Canvas Width="1080" Height="694" Background="#0B0C18">
+                <Border Width="1080" Height="73" Background="#0E0F1D" BorderBrush="#34324C" BorderThickness="0,0,0,1"/>
+                <StackPanel Canvas.Left="31" Canvas.Top="18" Orientation="Horizontal">
+                    <Path Fill="#E8392F" Margin="0,4,-7,0" Data="M0,0 H10 L21,15 10,30 H0 L11,15 Z"/>
+                    <Path Fill="#FF6043" Margin="0,4,-7,0" Data="M0,0 H10 L21,15 10,30 H0 L11,15 Z"/>
+                    <Path Fill="#FFAC83" Margin="0,4,13,0" Data="M0,0 H10 L21,15 10,30 H0 L11,15 Z"/>
+                    <StackPanel>
+                        <TextBlock Text="TT" FontSize="20" FontFamily="Segoe UI Black"/>
+                        <TextBlock Text="P C" FontSize="11" Foreground="#FF8869" FontWeight="Bold"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Canvas.Left="187" Canvas.Top="12" Orientation="Horizontal" Height="48">
+                    <Button Style="{StaticResource Nav}" x:Name="PlayTab" Width="140" Foreground="#FF8869"/>
+                    <Button Style="{StaticResource Nav}" x:Name="Settings" Width="196"/>
+                    <Button Style="{StaticResource Nav}" x:Name="Artwork" Width="192"/>
+                </StackPanel>
+                <Rectangle Canvas.Left="203" Canvas.Top="70" Height="3" Width="108" Fill="#FF6043"/>
+                <Button Style="{StaticResource Nav}" Canvas.Right="28" Canvas.Top="16" Height="40" x:Name="Quit"/>
+                <Grid Canvas.Left="32" Canvas.Top="95" Width="1016" Height="390" Background="#211B43">
+                    <Grid.Clip><RectangleGeometry Rect="0,0,1016,390" RadiusX="17" RadiusY="17"/></Grid.Clip>
+                    <Canvas x:Name="DefaultArt" IsHitTestVisible="False">
+                        <Rectangle Width="1016" Height="390">
+                            <Rectangle.Fill><LinearGradientBrush StartPoint="0.35,0" EndPoint="1,1">
+                                <GradientStop Color="#261E52" Offset="0"/><GradientStop Color="#564CAE" Offset="0.54"/><GradientStop Color="#EF807B" Offset="1"/>
+                            </LinearGradientBrush></Rectangle.Fill>
+                        </Rectangle>
+                        <Path Fill="#20E9D7FF" Data="M200,298 L780,0 H849 Z M402,290 L987,0 H1016 V6 Z M456,308 L1016,89 V113 Z"/>
+                        <Path Fill="#363475" Data="M228,390 L1016,215 V390 Z"/>
+                        <Path Fill="#E3DCFE" Data="M228,390 L1016,215 V223 L288,390 Z M596,390 L1016,276 V280 L621,390 Z"/>
+                        <Ellipse Canvas.Left="588" Canvas.Top="351" Width="380" Height="21">
+                            <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#CD17152E" Offset="0"/><GradientStop Color="#0017152E" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                        </Ellipse>
+                        <Canvas Canvas.Left="771" Canvas.Top="146">
+                            <Canvas.RenderTransform><RotateTransform Angle="-44"/></Canvas.RenderTransform>
+                            <Path Data="M-46,105 Q-22,140 -23,180 L-29,303 Q0,316 29,303 L23,180 Q23,140 46,105 Z" Fill="#17152D" Stroke="#17152D" StrokeThickness="10"/>
+                            <Path Data="M-56,108 Q-24,150 -24,176 L-28,301 Q0,312 28,301 L24,176 Q24,150 56,108 Z" Fill="#FFB577"/>
+                            <Path Fill="#372C51" Data="M-19,120 H19 L23,295 Q0,303 -23,295 Z"/>
+                            <Path Fill="#EB715E" Data="M-9,130 H6 L11,297 H-6 Z"/>
+                            <Path Fill="#FFE5B5" Data="M8,125 H11 L16,296 H13 Z"/>
+                            <Ellipse Canvas.Left="-127" Canvas.Top="-144" Width="246" Height="290" Fill="#171429"/>
+                            <Ellipse Canvas.Left="-120" Canvas.Top="-146" Width="244" Height="285" Fill="#F5BA8B" Stroke="#211532" StrokeThickness="3"/>
+                            <Ellipse Canvas.Left="-115" Canvas.Top="-147" Width="244" Height="280" Stroke="#FFB38D" StrokeThickness="2">
+                                <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".75,1">
+                                    <GradientStop Color="#FF9B64" Offset="0"/><GradientStop Color="#FF503B" Offset=".45"/><GradientStop Color="#CC213E" Offset="1"/>
+                                </LinearGradientBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Canvas.Left="-114" Canvas.Top="-146" Width="242" Height="278">
+                                <Ellipse.Fill><DrawingBrush TileMode="Tile" Viewport="0,0,5,5" ViewportUnits="Absolute" Viewbox="0,0,5,5" ViewboxUnits="Absolute">
+                                    <DrawingBrush.Drawing><GeometryDrawing Brush="#38200F2D"><GeometryDrawing.Geometry><EllipseGeometry Center="2.5,2.5" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry></GeometryDrawing></DrawingBrush.Drawing>
+                                </DrawingBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Path Fill="#322441" Data="M-21,119 H21 L22,145 H-22 Z"/>
+                        </Canvas>
+                        <Path Data="M325,337 L598,166 L625,233 Z" Opacity=".74">
+                            <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFB48C" Offset="0"/><GradientStop Color="#FFB48C" Offset="1"/></LinearGradientBrush></Path.Fill>
+                        </Path>
+                        <Ellipse Canvas.Left="560" Canvas.Top="161" Width="83" Height="83">
+                            <Ellipse.Fill><RadialGradientBrush GradientOrigin=".32,.22" Center=".35,.33" RadiusX=".68" RadiusY=".68">
+                                <GradientStop Color="White" Offset="0"/><GradientStop Color="#FFF6E9" Offset=".53"/><GradientStop Color="#FBC6B0" Offset=".78"/><GradientStop Color="#B481AE" Offset="1"/>
+                            </RadialGradientBrush></Ellipse.Fill>
+                        </Ellipse>
+                    </Canvas>
+                    <Image x:Name="Shot" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Rectangle IsHitTestVisible="False">
+                        <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF23213E" Offset="0"/><GradientStop Color="#F318172D" Offset=".31"/><GradientStop Color="#00191637" Offset=".56"/>
+                        </LinearGradientBrush></Rectangle.Fill>
+                    </Rectangle>
+                    <Border BorderBrush="#484563" BorderThickness="1" CornerRadius="17"/>
+                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="29,29,0,0" Width="306">
+                        <TextBlock x:Name="Kicker" FontWeight="SemiBold" Foreground="#FF9477" FontSize="12"/>
+                        <TextBlock Text="Table Tennis" FontSize="35" FontFamily="Segoe UI Black" Margin="-2,4,0,20"/>
+                        <Button Style="{StaticResource Action}" x:Name="Profile" Height="68" Background="#CC151429">
+                            <Grid Width="266">
+                                <Path Data="M1,3 H22 V17 H1 Z M12,17 V21 M6,21 H18" Stroke="#FF987E" StrokeThickness="1.8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                <StackPanel Margin="38,0,20,0">
+                                    <TextBlock x:Name="ProfileLabel" Foreground="#BFC0CA" FontWeight="Normal" FontSize="11"/>
+                                    <TextBlock x:Name="ProfileValue" FontSize="15" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="›" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="25"/>
+                            </Grid>
+                        </Button>
+                        <TextBlock x:Name="Hint" FontSize="14" TextWrapping="Wrap" Foreground="#D7D8E0" LineHeight="21" Height="46" Margin="0,13,0,9"/>
+                        <Button Style="{StaticResource Action}" x:Name="Start" Height="53" FontSize="18" Foreground="#180C0A" Background="#FF674A" BorderBrush="#FF987B" IsDefault="True"/>
+                        <UniformGrid Rows="1" Height="44" Margin="0,10,0,0">
+                            <Button Style="{StaticResource Action}" x:Name="Choose" Margin="0,0,5,0" FontSize="14" Padding="4,0"/>
+                            <Button Style="{StaticResource Action}" x:Name="ResetArt" Margin="5,0,0,0" FontSize="14" Padding="4,0"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Canvas.Left="32" Canvas.Top="508" x:Name="Guide" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Canvas.Right="32" Canvas.Top="515" x:Name="Status" Foreground="#FFB49C" FontSize="14"/>
+                <UniformGrid Canvas.Left="32" Canvas.Top="558" Width="1040" Height="40" Rows="1" TextElement.FontSize="14">
+                    <StackPanel Orientation="Horizontal"><Border Style="{StaticResource Key}"><TextBlock Text="F7" VerticalAlignment="Center"/></Border><TextBlock x:Name="Achievements" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#CDD0DC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><Border Style="{StaticResource Key}"><TextBlock Text="F9" VerticalAlignment="Center"/></Border><TextBlock x:Name="Photo" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#CDD0DC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><Border Style="{StaticResource Key}"><TextBlock Text="F10" VerticalAlignment="Center"/></Border><TextBlock x:Name="Stats" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#CDD0DC"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><Border Style="{StaticResource Key}"><TextBlock Text="Esc" VerticalAlignment="Center"/></Border><TextBlock x:Name="ExitGame" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#CDD0DC"/></StackPanel>
+                </UniformGrid>
+                <Rectangle Canvas.Left="32" Canvas.Top="628" Width="1016" Height="1" Fill="#373943"/>
+                <TextBlock Canvas.Left="32" Canvas.Top="649" Text="Rockstar Games presents Table Tennis" Foreground="#A5A1BE" FontSize="13"/>
+                <Button Style="{StaticResource Nav}" Canvas.Right="18" Canvas.Top="638" Height="40" FontSize="13" Foreground="#FF9477" x:Name="Fit"/>
+            </Canvas>
+</Viewbox>

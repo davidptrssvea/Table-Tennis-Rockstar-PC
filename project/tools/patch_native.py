@@ -64,7 +64,8 @@ def patch(folder):
             seen.add(name)
             return apply_edits(match.group(0), rules[name])
         updated = PATTERN.sub(replace, text)
-        for namespace, include in (('tabletennis::intro::', 'intro_skip.h'),
+        for namespace, include in (('ttl::', 'timing_lab.h'),
+                                   ('tabletennis::intro::', 'intro_skip.h'),
                                    ('tabletennis::pacing::', 'frame_pacer.h'),
                                    ('tabletennis::pc::', 'pc_features.h'),
                                    ('tabletennis::lan::', 'system_link.h')):

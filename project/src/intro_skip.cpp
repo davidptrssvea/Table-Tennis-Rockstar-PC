@@ -1,3 +1,4 @@
+#include "timing_lab.h"
 #include "generated/default/tabletennis_init.h"
 #include "intro_skip.h"
 #include "pc_features.h"
@@ -75,6 +76,7 @@ void Uninstall() {
 }
 
 void PollGamepads() {
+  if(ttl::qa() && phase.load()==Phase::Watching){active_user.store(0); Request();}
   if (!installed) return;
   if (phase.load() == Phase::Done || phase.load() == Phase::Drain) {
     CloseStartupGamepads();
@@ -207,6 +209,15 @@ bool AdvanceFrontendMovie(PPCContext& ctx, uint8_t* base) {
 }
 
 void FilterInput(PPCContext& ctx, uint8_t* base, uint32_t user, uint32_t state) {
+  if(ttl::qa() && user==0 && state){
+    ctx.r3.u64=0;
+    static std::atomic<uint32_t> packet{0};
+    REX_STORE_U32(state,++packet);
+    REX_STORE_U32(state+4,uint32_t(ttl::pad.load())<<16);
+    REX_STORE_U32(state+8,0);
+    REX_STORE_U32(state+12,0);
+    if(phase.load()==Phase::Watching) {active_user.store(0);Request();}
+  }
   if (user >= 4 || !state || ctx.r3.u32 != 0) return;
   if (user==0) tabletennis::prompts::Update();
   if (MainMenuReached()) {

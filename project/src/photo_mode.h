@@ -25,8 +25,8 @@ void Init(std::function<rex::ui::Presenter*()> presenter, std::function<void()> 
 void Shutdown();
 bool HandleKey(rex::ui::KeyEvent& event, bool down);
 
-// Pad poll hook (player one): toggles photo mode and, while it is on, takes the pad away from the
-// game. Returns true when the pad was changed.
+// Any player can toggle photo mode. The pad in use drives the camera while
+// all pads are masked from the frozen match. Returns true for a changed sample.
 bool FilterInput(uint32_t user, achievement_ui::PadSample& pad);
 
 // F9: toggle from the keyboard.

@@ -27,13 +27,17 @@ jobs:
           python-version: '3.12'
       - name: Build distributable files
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           New-Item -ItemType Directory -Path verified | Out-Null
           python -B project/tools/package_source.py --audit-index
           python -B project/tools/package_source.py --output verified
-          & ./project/tools/build_installer.ps1 -SourceZip (Get-Item verified/Table-Tennis-Local-Build-v*.zip).FullName -OutputPath verified/Table-Tennis-Setup.exe
+          $kit = 'Table-Tennis-Build-Kit-v2.0.0.zip'
+          gh api -H 'Accept: application/octet-stream' "repos/$env:GITHUB_REPOSITORY/releases/assets/972606382" > $kit
+          python -B project/offline/build.py $kit verified
       - name: Calculate SHA-256 for each output
         shell: pwsh
         run: |

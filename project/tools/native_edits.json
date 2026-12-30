@@ -411,5 +411,147 @@
         "insert": "\t// PC PORT: runs once per frame while a match is being played (intro, serve,\n\t// points, transitions) and not in front-end menus (including the menu's\n\t// demo match), loading or pause: the \"in a match\" signal.\n\ttabletennis::pc::SetGameplay(true);\n"
       }
     ]
+  },
+  {
+    "name": "sub_821A7E08",
+    "input_sha256": "76ec7b4e4ab3e588057ac2dbb78778cf93a3475b32aaa4f3e7386ae4f7225513",
+    "output_sha256": "495277add246546727594912982bece6bf1c36034d74472aeabfd6af71aec668",
+    "edits": [
+      {
+        "offset": 1933,
+        "delete": 0,
+        "insert": "\tif (ttl::balanced()) ctx.f0.f64 = double(1.0f/60.0f); // Fixed tolerance, continuous meter.\n"
+      }
+    ]
+  },
+  {
+    "name": "sub_82190988",
+    "input_sha256": "ac6886fef9242f535ef8409926cb127bb2028cd24b1341fc6b9a287c4be07c8a",
+    "output_sha256": "d34a9763494a29259104a75fc9b56f89364f9370cf63693d0f1990a53ee0a307",
+    "edits": [
+      {
+        "offset": 8097,
+        "delete": 0,
+        "insert": "\tctx.f13.f64 /= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 11245,
+        "delete": 0,
+        "insert": "\tctx.f0.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 12629,
+        "delete": 0,
+        "insert": "\tctx.f0.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 15435,
+        "delete": 0,
+        "insert": "\tctx.f13.f64 /= ttl::pictureScale();\n"
+      }
+    ]
+  },
+  {
+    "name": "sub_82193A68",
+    "input_sha256": "aa2ea456a66726d7e32a4776ab817ed8febddbb079bc423aa9d6fec6eadc10bb",
+    "output_sha256": "5275db959e3f3f247f1136de53e0a5b872f99f7caa5fbdb488516da84b3811d0",
+    "edits": [
+      {
+        "offset": 23810,
+        "delete": 0,
+        "insert": "\tctx.f6.f64 /= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 24576,
+        "delete": 0,
+        "insert": "\tctx.f13.f64 /= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 25356,
+        "delete": 0,
+        "insert": "\tctx.f8.f64 /= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 26122,
+        "delete": 0,
+        "insert": "\tctx.f1.f64 /= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 31235,
+        "delete": 0,
+        "insert": "\tctx.f0.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 42970,
+        "delete": 0,
+        "insert": "\tctx.f12.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 43142,
+        "delete": 0,
+        "insert": "\tctx.f9.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 43312,
+        "delete": 0,
+        "insert": "\tctx.f11.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 43484,
+        "delete": 0,
+        "insert": "\tctx.f10.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 49066,
+        "delete": 0,
+        "insert": "\tctx.f1.f64 *= ttl::pictureScale();\n"
+      },
+      {
+        "offset": 53656,
+        "delete": 0,
+        "insert": "\tctx.f1.f64 *= ttl::pictureScale();\n"
+      }
+    ]
+  },
+  {
+    "name": "sub_82194720",
+    "input_sha256": "476227d29e690bb00da9c74b05d80da4b6eb43ee30570be485d5110cee35da60",
+    "output_sha256": "9026258bff08406e763fa75c5095bb5b9c70ee03ba3da8b0d942c116a6c360f9",
+    "edits": [
+      {
+        "offset": 13979,
+        "delete": 0,
+        "insert": "\tctx.f29.f64 *= ttl::pictureScale();\n"
+      }
+    ]
+  },
+  {
+    "name": "sub_82312D28",
+    "input_sha256": "0efecaf9a69aa338fb553ef5a71d554324edc76e48d77cb5d9bfd5ed2d0db0a6",
+    "output_sha256": "8fa5aadcc2661bbd8d8b6caa1be86b7dc04f41e47201cc712530a4f192dc940b",
+    "edits": [
+      {
+        "offset": 5095,
+        "delete": 0,
+        "insert": "\tttl::updated.store(0); // Return to menu pacing immediately.\n\tctx.f1.f64 = ttl::pauseFrame(ctx.f1.f64); // Initialize the UI before loading its localized strings and lists.\n"
+      }
+    ]
+  },
+  {
+    "name": "sub_823132F0",
+    "input_sha256": "c6276aba039d4c262788f6e760f88b5868c81d90625ccb346241bae4d36ed65b",
+    "output_sha256": "5982d69d50e317fcdef75c05e963ac8eff9e4e22072481651af93f2fdd028e15",
+    "edits": [
+      {
+        "offset": 631,
+        "delete": 0,
+        "insert": "\tctx.f1.f64 = ttl::pauseFrame(ctx.f1.f64); // Pause animation and input.\n"
+      },
+      {
+        "offset": 1968,
+        "delete": 0,
+        "insert": "\tctx.f13.f64 = ttl::pauseFrame(ctx.f13.f64); // Resume delay uses UI time too.\n"
+      }
+    ]
   }
 ]

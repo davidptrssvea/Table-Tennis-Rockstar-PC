@@ -1,0 +1,93 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Install Table Tennis" Width="786" Height="677" WindowStartupLocation="CenterScreen" Background="#10101F" Foreground="White" FontFamily="Segoe UI" ResizeMode="CanMinimize" AllowDrop="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#2C2947"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="BorderBrush" Value="#514E71"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Height" Value="40"/><Setter Property="Padding" Value="16,0"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border CornerRadius="7" x:Name="surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Opacity" Value=".86"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#FFF2DC"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="surface" Property="Opacity" Value=".48"/></Trigger>
+    </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox"><Setter Property="Foreground" Value="#F4F2FF"/><Setter Property="Background" Value="#1C1B30"/><Setter Property="FontSize" Value="14"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Height" Value="40"/><Setter Property="BorderBrush" Value="#4A4768"/><Setter Property="Padding" Value="11,0"/><Setter Property="CaretBrush" Value="#FF8467"/><Setter Property="SelectionBrush" Value="#8562FF"/></Style>
+ </Window.Resources>
+ <Viewbox Stretch="Uniform">
+  <Canvas Width="762" Height="630" ClipToBounds="True">
+   <Canvas Canvas.Left="24" Canvas.Top="20" Width="714" Height="157">
+    <Canvas.Clip><RectangleGeometry Rect="0,0,714,157" RadiusX="15" RadiusY="15"/></Canvas.Clip>
+    <Viewbox Width="714" Height="274" Canvas.Top="-42"><Canvas x:Name="DefaultArt" IsHitTestVisible="False" Width="1016" Height="390">
+                        <Rectangle Width="1016" Height="390">
+                            <Rectangle.Fill><LinearGradientBrush StartPoint="0.35,0" EndPoint="1,1">
+                                <GradientStop Color="#261E52" Offset="0"/><GradientStop Color="#564CAE" Offset="0.54"/><GradientStop Color="#EF807B" Offset="1"/>
+                            </LinearGradientBrush></Rectangle.Fill>
+                        </Rectangle>
+                        <Path Fill="#20E9D7FF" Data="M200,298 L780,0 H849 Z M402,290 L987,0 H1016 V6 Z M456,308 L1016,89 V113 Z"/>
+                        <Path Fill="#363475" Data="M228,390 L1016,215 V390 Z"/>
+                        <Path Fill="#E3DCFE" Data="M228,390 L1016,215 V223 L288,390 Z M596,390 L1016,276 V280 L621,390 Z"/>
+                        <Ellipse Canvas.Left="588" Canvas.Top="351" Width="380" Height="21">
+                            <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#CD17152E" Offset="0"/><GradientStop Color="#0017152E" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                        </Ellipse>
+                        <Canvas Canvas.Left="771" Canvas.Top="146">
+                            <Canvas.RenderTransform><RotateTransform Angle="-44"/></Canvas.RenderTransform>
+                            <Path Data="M-46,105 Q-22,140 -23,180 L-29,303 Q0,316 29,303 L23,180 Q23,140 46,105 Z" Fill="#17152D" Stroke="#17152D" StrokeThickness="10"/>
+                            <Path Data="M-56,108 Q-24,150 -24,176 L-28,301 Q0,312 28,301 L24,176 Q24,150 56,108 Z" Fill="#FFB577"/>
+                            <Path Fill="#372C51" Data="M-19,120 H19 L23,295 Q0,303 -23,295 Z"/>
+                            <Path Fill="#EB715E" Data="M-9,130 H6 L11,297 H-6 Z"/>
+                            <Path Fill="#FFE5B5" Data="M8,125 H11 L16,296 H13 Z"/>
+                            <Ellipse Canvas.Left="-127" Canvas.Top="-144" Width="246" Height="290" Fill="#171429"/>
+                            <Ellipse Canvas.Left="-120" Canvas.Top="-146" Width="244" Height="285" Fill="#F5BA8B" Stroke="#211532" StrokeThickness="3"/>
+                            <Ellipse Canvas.Left="-115" Canvas.Top="-147" Width="244" Height="280" Stroke="#FFB38D" StrokeThickness="2">
+                                <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".75,1">
+                                    <GradientStop Color="#FF9B64" Offset="0"/><GradientStop Color="#FF503B" Offset=".45"/><GradientStop Color="#CC213E" Offset="1"/>
+                                </LinearGradientBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse Canvas.Left="-114" Canvas.Top="-146" Width="242" Height="278">
+                                <Ellipse.Fill><DrawingBrush TileMode="Tile" Viewport="0,0,5,5" ViewportUnits="Absolute" Viewbox="0,0,5,5" ViewboxUnits="Absolute">
+                                    <DrawingBrush.Drawing><GeometryDrawing Brush="#38200F2D"><GeometryDrawing.Geometry><EllipseGeometry Center="2.5,2.5" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry></GeometryDrawing></DrawingBrush.Drawing>
+                                </DrawingBrush></Ellipse.Fill>
+                            </Ellipse>
+                            <Path Fill="#322441" Data="M-21,119 H21 L22,145 H-22 Z"/>
+                        </Canvas>
+                        <Path Data="M325,337 L598,166 L625,233 Z" Opacity=".74">
+                            <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FFB48C" Offset="0"/><GradientStop Color="#FFB48C" Offset="1"/></LinearGradientBrush></Path.Fill>
+                        </Path>
+                        <Ellipse Canvas.Left="560" Canvas.Top="161" Width="83" Height="83">
+                            <Ellipse.Fill><RadialGradientBrush GradientOrigin=".32,.22" Center=".35,.33" RadiusX=".68" RadiusY=".68">
+                                <GradientStop Color="White" Offset="0"/><GradientStop Color="#FFF6E9" Offset=".53"/><GradientStop Color="#FBC6B0" Offset=".78"/><GradientStop Color="#B481AE" Offset="1"/>
+                            </RadialGradientBrush></Ellipse.Fill>
+                        </Ellipse>
+                    </Canvas></Viewbox>
+    <Rectangle Width="714" Height="158"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F4191535"/><GradientStop Color="#D4221D48" Offset=".45"/><GradientStop Color="#00221D48" Offset=".72"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+    <TextBlock Canvas.Top="20" Canvas.Left="26" Foreground="#FFA587" Text="WINDOWS  /  v2.0.0" FontWeight="Bold" FontSize="13"/>
+    <TextBlock Canvas.Top="40" Canvas.Left="24" Text="Table Tennis" FontWeight="Bold" FontSize="43"/>
+    <TextBlock Canvas.Top="106" Canvas.Left="26" Text="Build the game from your Xbox 360 disc image" FontSize="17" Foreground="#DED9FA"/>
+   </Canvas>
+   <TextBlock Canvas.Top="201" Canvas.Left="26" FontSize="16" FontWeight="SemiBold" Text="Your ISO file"/>
+   <TextBlock Canvas.Top="204" Canvas.Right="26" FontSize="13" Foreground="#B4B1D0" Text="USA / Europe  ·  545407DF"/>
+   <TextBox x:Name="iso" AutomationProperties.Name="ISO-fil" Canvas.Top="232" Canvas.Left="26" Width="570" AllowDrop="False"/>
+   <Button x:Name="pick" Canvas.Top="232" Canvas.Right="26" Width="128" Content="Select ISO…"/>
+   <TextBlock Canvas.Top="281" Canvas.Left="27" FontSize="13" Foreground="#BFBCD9" Text="You can also drop your ISO here. The original stays untouched."/>
+   <TextBlock Canvas.Top="319" Canvas.Left="26" FontWeight="SemiBold" FontSize="16" Text="Install folder"/>
+   <TextBox x:Name="folder" AutomationProperties.Name="Install folder" Canvas.Top="350" Canvas.Left="26" Width="570" AllowDrop="False"/>
+   <Button x:Name="browse" Canvas.Top="350" Canvas.Right="26" Width="128" Content="Browse…"/>
+   <CheckBox x:Name="portable" Canvas.Top="405" Canvas.Left="27" Foreground="#FFFFFF" FontSize="14" VerticalContentAlignment="Center" FontWeight="SemiBold" Content="Portable install"/>
+   <CheckBox x:Name="link" Canvas.Top="405" Canvas.Left="274" Foreground="#E1DEF5" FontSize="14" VerticalContentAlignment="Center" Content="Desktop shortcut"/>
+   <CheckBox x:Name="menu" IsChecked="True" Canvas.Top="405" Canvas.Left="507" Foreground="#E1DEF5" FontSize="14" VerticalContentAlignment="Center" Content="Start menu shortcut"/>
+   <TextBlock x:Name="hint" Canvas.Top="434" Canvas.Left="27" FontSize="13" Foreground="#BFBCD9" Text="Standard setup uses your ISO in its current location."/>
+   <Rectangle Canvas.Top="470" Canvas.Left="26" Width="710" Height="1" Fill="#37344E"/>
+   <TextBlock x:Name="status" Canvas.Top="486" Canvas.Left="26" Width="660" MaxHeight="48" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="15" Text="Allow 2 GB of free space. Setup downloads 80 MB of Microsoft build tools."/>
+   <TextBlock x:Name="pct" Canvas.Top="486" Canvas.Right="26" FontSize="15" Foreground="#A79FF1"/>
+   <Border Canvas.Top="537" Canvas.Left="26" Width="710" Height="5" CornerRadius="2" Background="#393554"/>
+   <Border x:Name="fill" Canvas.Top="537" Canvas.Left="26" Width="0" Height="5" CornerRadius="2" Background="#5CE6C0"/>
+   <TextBlock x:Name="note" Canvas.Top="574" Canvas.Left="26" Foreground="#B4B1D0" FontSize="14" Text="Internet required for setup. Play offline."/>
+   <Button x:Name="log" Canvas.Top="562" Canvas.Right="246" Content="View log" Height="46" Visibility="Collapsed"/>
+   <Button x:Name="go" Canvas.Top="562" Canvas.Right="26" Width="208" Height="46" FontSize="16" Background="#FF7051" Foreground="#21100C" BorderBrush="#FF7051" IsDefault="True" Content="Install"/>
+  </Canvas>
+ </Viewbox>
+</Window>

@@ -1,0 +1,114 @@
+<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="16" Stretch="Uniform">
+  <Viewbox.Resources>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#F6F6FF"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border Name="Row" Background="#26253E" Padding="12,7" CornerRadius="4">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="#FFAD94"/>
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="#474463"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#FAFAFF"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="ItemContainerStyle" Value="{StaticResource {x:Type ComboBoxItem}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="#292843" CornerRadius="7"/>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border Name="Rim" IsHitTestVisible="False" BorderBrush="#575473" CornerRadius="7" BorderThickness="1">
+                <DockPanel Margin="13,0">
+                  <Path DockPanel.Dock="Right" Data="M0 0 L5 5 L10 0" Stroke="#FF987E" StrokeThickness="2" VerticalAlignment="Center"/>
+                  <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
+                </DockPanel>
+              </Border>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" Margin="0,2" BorderThickness="1" BorderBrush="#696486" CornerRadius="7" Background="#26253E" Padding="4">
+                  <ScrollViewer MaxHeight="350" CanContentScroll="False" VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rim" Property="BorderBrush" Value="#FF9477"/></Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Rim" Property="BorderBrush" Value="#FFF2E8"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Block" TargetType="Border">
+      <Setter Property="Background" Value="#19182D"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="25,20"/>
+      <Setter Property="BorderBrush" Value="#302F4B"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="Section" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="21"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+  </Viewbox.Resources>
+  <Grid Width="1040" Height="644" TextElement.Foreground="#F6F6FF">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="92"/>
+      <RowDefinition/>
+      <RowDefinition Height="78"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="5,4,0,0">
+      <TextBlock Text="TABLE TENNIS     /     OFFLINE" Foreground="#FF967C" FontWeight="Bold" FontSize="13"/>
+      <TextBlock Text="Match settings" FontWeight="Bold" FontSize="32" Margin="0,4,0,0"/>
+    </StackPanel>
+    <TextBlock x:Name="Summary" Foreground="#D7D6E8" FontSize="16" Margin="0,21,6,0" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="604"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Block}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Section}" Text="Display and game"/>
+          <TextBlock x:Name="DisplayNote" Foreground="#BEBBD7" Margin="0,4,0,14" FontSize="14"/>
+          <UniformGrid x:Name="Fields" Columns="2" Rows="4" Margin="-8,0"/>
+          <StackPanel Orientation="Horizontal" x:Name="Toggles" Margin="0,2,0,0"/>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Block}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Section}" Text="Match timing"/>
+          <TextBlock Text="Timing can be changed during a match." Foreground="#BEBBD7" Margin="0,4,0,14" FontSize="14"/>
+          <TextBlock Text="FPS limit" FontWeight="SemiBold" FontSize="15"/>
+          <UniformGrid x:Name="Rates" Columns="3" Margin="-4,4,-4,12"/>
+          <TextBlock Text="Timing" FontSize="15" FontWeight="SemiBold"/>
+          <UniformGrid x:Name="Modes" Columns="1" Margin="-4,4,-4,11"/>
+          <TextBlock x:Name="Details" TextWrapping="Wrap" FontSize="14" Foreground="#D7D6E8" LineHeight="21" Height="65"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <TextBlock Grid.Row="2" x:Name="Live" VerticalAlignment="Center" FontSize="16" Foreground="#FFB49C" Margin="6,14,0,0"/>
+    <Button Grid.Row="2" x:Name="Done" HorizontalAlignment="Right" Width="305" Height="48" Margin="0,16,0,0" Content="Back to launcher" Background="#FF674A" Foreground="#180C0A"/>
+  </Grid>
+</Viewbox>
